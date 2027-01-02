@@ -756,7 +756,24 @@ describe("latexToMath", () => {
 
         it("writes arrows with text above and below them", () => {
             const arrow = new MathLimitUpper({ children: [run("→")], limit: [run("f")] });
+            const equal = new MathLimitUpper({ children: [run("=")], limit: [run("f")] });
             expect(read("\\xrightarrow{f}")).toBe(written(arrow));
+            expect(read("a \\xlongequal[g]{f} b")).toBe(
+                written(run("a"), new MathLimitLower({ children: [equal], limit: [run("g")] }), run("b")),
+            );
+            for (const [command, character] of Object.entries({
+                xleftharpoonup: "↼",
+                xleftharpoondown: "↽",
+                xrightharpoondown: "⇁",
+                xleftrightharpoons: "⇋",
+                xtwoheadrightarrow: "↠",
+                xtwoheadleftarrow: "↞",
+                xtofrom: "⇄",
+            })) {
+                expect(read(`\\${command}{f}`), command).toBe(
+                    written(new MathLimitUpper({ children: [run(character)], limit: [run("f")] })),
+                );
+            }
             expect(read("\\xrightarrow[g]{f}")).toBe(written(new MathLimitLower({ children: [arrow], limit: [run("g")] })));
             expect(read("\\xleftarrow{}")).toBe(written(new MathLimitUpper({ children: [run("←")], limit: [space()] })));
         });
@@ -877,6 +894,12 @@ describe("latexToMath", () => {
             expect(read("\\text{1--2---3 ``q'' `s' a~b}")).toBe(written(words("1–2—3 “q” ‘s’ a\u00A0b")));
             expect(read("\\text{a\\quad b\\,c\\ d}")).toBe(written(words("a\u2003b\u2009c d")));
             expect(read("\\text{\\dots\\textellipsis}")).toBe(written(words("……")));
+        });
+
+        it("writes the characters of text that have commands of their own", () => {
+            expect(read("\\text{25\\textdegree{}C \\textless\\ 30\\textdegree C, \\textcopyright\\ 2027}")).toBe(
+                written(words("25°C < 30°C, © 2027")),
+            );
         });
 
         it("reads text in text commands, and braces in text", () => {
