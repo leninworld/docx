@@ -155,6 +155,23 @@ const doc = new Document({
                         }),
                     ],
                 }),
+                // The target frame makes no difference in Word itself, only once the document is a web page
+                new Paragraph({
+                    children: [
+                        new TextRun("Saved as a web page, this document opens "),
+                        new ExternalHyperlink({
+                            children: [new TextRun({ text: "this link in a new window", style: "Hyperlink" })],
+                            link: "https://docx.js.org",
+                            targetFrame: "_blank",
+                        }),
+                        new TextRun(", and "),
+                        new ExternalHyperlink({
+                            children: [new TextRun({ text: "this link in the same window", style: "Hyperlink" })],
+                            link: "https://docx.js.org",
+                        }),
+                        new TextRun("."),
+                    ],
+                }),
             ],
         },
     ],
