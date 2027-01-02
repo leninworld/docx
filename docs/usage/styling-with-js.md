@@ -205,16 +205,24 @@ const doc = new Document({
 
 In Word's **Modify Style** dialog, the **Name** field can contain `Heading 1,h1,Chapter`. Type `h1` or `Chapter` in **Apply Styles** (Ctrl+Shift+S) to apply Heading 1. The same dialog has the **Automatically update** checkbox.
 
-```ts
+```ts live
+import { Document, HeadingLevel, Paragraph } from "docx";
+
 const doc = new Document({
     styles: {
         default: {
             heading1: { name: "Heading 1", aliases: ["h1", "Chapter"], autoRedefine: true },
         },
     },
-    sections: [{ children: [new Paragraph({ text: "Introduction", heading: HeadingLevel.HEADING_1 })] }],
+    sections: [
+        {
+            children: [new Paragraph({ text: "Introduction", heading: HeadingLevel.HEADING_1 })],
+        },
+    ],
 });
 ```
+
+The [style aliases and automatic updates demo](https://github.com/dolanmiu/docx/blob/master/demo/styles/style-aliases-and-automatic-updates.ts) makes a document to try both in, with a heading style that updates automatically next to one that doesn't.
 
 ### Document defaults
 
