@@ -1,6 +1,8 @@
 /**
  * Printer paper source settings for WordprocessingML sections.
  *
+ * Reference: http://www.datypic.com/sc/ooxml/e-w_paperSrc-1.html
+ *
  * @module
  */
 import { BuilderElement, type XmlComponent } from "@file/xml-components";
