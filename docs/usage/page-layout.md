@@ -127,6 +127,8 @@ const doc = new Document({
 
 The printer driver defines which codes are available. Windows defines `DMBIN_UPPER` (1), `DMBIN_LOWER` (2), `DMBIN_MANUAL` (4), and `DMBIN_AUTO` (7), and reserves 256 and above for driver-specific codes.
 
+For a letter with an enclosure that prints from the printer's default tray, see the [paper source demo](https://github.com/dolanmiu/docx/blob/master/demo/page-layout/paper-source.ts).
+
 ## Page Margins
 
 Set margins for the page:
