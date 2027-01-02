@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { Formatter } from "@export/formatter";
-import type { IXmlableObject } from "@file/xml-components";
+import { type IXmlableObject, ImportedXmlComponent } from "@file/xml-components";
 
 import { sectionMarginDefaults, sectionPageSizeDefaults } from "./document";
 import type { Endnotes } from "./endnotes/endnotes";
@@ -643,6 +643,14 @@ describe("File", () => {
         expect(tree["w:settings"]).to.deep.include({ "w:characterSpacingControl": { _attr: { "w:val": "compressPunctuation" } } });
     });
 
+    it("should write its proofing options", () => {
+        const doc = new File({ sections: [], hideSpellingErrors: true, hideGrammaticalErrors: false });
+
+        const tree = new Formatter().format(doc.Settings);
+        expect(tree["w:settings"]).to.deep.include({ "w:hideSpellingErrors": {} });
+        expect(tree["w:settings"]).to.deep.include({ "w:hideGrammaticalErrors": { _attr: { "w:val": false } } });
+    });
+
     it("should print the pages as its multiplePages option says", () => {
         const doc = new File({
             sections: [],
@@ -1228,6 +1236,32 @@ describe("File", () => {
             expect(tree[ids.indexOf("TableGrid")]).to.deep.equal(
                 new Formatter().format(new StyleForTable({ id: "TableGrid", name: "Table Grid", basedOn: "TableNormal" })),
             );
+        });
+
+        it("should keep the imported styles given with external styles, in place of those of the same id", () => {
+            const style = (id: string, name: string): string =>
+                `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/></w:style>`;
+            const doc = new File({
+                sections: [],
+                externalStyles: `<w:styles xmlns:w="main">${style("Quote", "Their Quote")}${style("Theirs", "Theirs")}</w:styles>`,
+                styles: {
+                    importedStyles: [
+                        ImportedXmlComponent.fromXmlString(style("Quote", "My Quote")),
+                        ImportedXmlComponent.fromXmlString(style("Mine", "Mine")),
+                    ],
+                    paragraphStyles: [{ id: "Mine", name: "From paragraphStyles" }],
+                },
+            });
+
+            const styles = new Formatter().format(doc.Styles)["w:styles"].flatMap((child: object) => Object.values(child));
+            const namesOf = (id: string): readonly string[] =>
+                styles
+                    .filter((parts: readonly IXmlableObject[]) => parts[0]?._attr?.["w:styleId"] === id)
+                    .map((parts: readonly IXmlableObject[]) => parts[1]["w:name"]._attr["w:val"]);
+            expect(namesOf("Quote")).to.deep.equal(["My Quote"]);
+            expect(namesOf("Theirs")).to.deep.equal(["Theirs"]);
+            // Paragraph styles are written after the imported ones, so they still win
+            expect(namesOf("Mine")).to.deep.equal(["From paragraphStyles"]);
         });
 
         it("should replace the external document defaults with those given in styles.default", () => {
