@@ -112,7 +112,7 @@ Use `page.paperSource` to select a section's printer trays. In Word, these setti
 
 This example uses the upper tray for letterhead and the lower tray for plain paper.
 
-```ts
+```ts live
 import { Document, Paragraph } from "docx";
 
 const doc = new Document({
