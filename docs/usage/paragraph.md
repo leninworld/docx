@@ -450,24 +450,32 @@ const doc = new Document({
 
 `mirrorIndents` is **Mirror indents** in Word's Paragraph dialog, for a document printed on both sides. `left` is then the indent on the inside, beside the binding, and `right` the one on the outside: they stay as they are on odd pages and swap sides on even pages.
 
-```ts
-import { Document, Paragraph } from "docx";
+```ts live
+import { Document, MultiplePagesType, Paragraph } from "docx";
 
 const doc = new Document({
-    multiplePages: { type: "mirrorMargins" },
+    multiplePages: { type: MultiplePagesType.MIRROR_MARGINS },
     sections: [
         {
             children: [
                 new Paragraph({
-                    text: "A quote with a wider indent on the outside.",
-                    indent: { left: 360, right: 720 },
+                    text: "On page 1, the wider indent of this quote is on the right, away from the binding.",
+                    indent: { left: 360, right: 2880 },
                     mirrorIndents: true,
+                }),
+                new Paragraph({
+                    text: "On page 2, the wider indent of this quote is on the left, away from the binding.",
+                    indent: { left: 360, right: 2880 },
+                    mirrorIndents: true,
+                    pageBreakBefore: true,
                 }),
             ],
         },
     ],
 });
 ```
+
+The preview on this page doesn't swap the indents, so download the document to see them in Word. To see the same quote with and without mirrored indents, run [this demo](https://github.com/dolanmiu/docx/blob/master/demo/paragraphs/mirror-indents.ts).
 
 Set `mirrorIndents: false` to turn it off in a paragraph whose style has it on.
 
